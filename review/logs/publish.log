@@ -1,0 +1,23 @@
+# Publish Record
+
+Date: 2026-12-14
+GitHub account: anaxn3
+Repository: https://github.com/anaxn3/root-painter-workflow
+Visibility: private
+Default branch: main
+
+Initial remote placeholder commit:
+8230c969407df470dc04f07eb98e3031511e05c8
+
+Complete review commit:
+be405abc034686c64a4842cacd8cc1627cc665b7
+
+Local and remote complete trees both begin with:
+74864ba58df97786cdd6745fa7c558305d31389a
+
+Remote file check:
+- SKILL.md present
+- README.md present
+- review/report.html present
+- .github/workflows/reproducibility.yml present
+- recursive tree not truncated

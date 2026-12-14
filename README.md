@@ -5,6 +5,8 @@
 
 HTML 报告入口：[review/report.html](review/report.html)
 
+GitHub 仓库：<https://github.com/anaxn3/root-painter-workflow>（私有）
+
 ## 内容
 
 ```text

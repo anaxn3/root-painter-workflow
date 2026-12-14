@@ -1,0 +1,21 @@
+# Remote Archive Verification
+
+Repository:
+https://github.com/anaxn3/root-painter-workflow
+
+Branch: main
+First complete remote tree:
+74864ba58df97786cdd6745fa7c558305d31389a
+
+Downloaded remote archive: 17,769,001 bytes
+
+Remote archive structure: OK
+Case MD5/SHA256: OK
+200 public images extracted: OK
+Case statistics reproduction: OK
+Project audit reproduction: OK
+Measurement summary reproduction: OK
+HTML regeneration: OK
+One-command skill installation in a clean temporary CODEX_HOME: OK
+
+REMOTE ARCHIVE, REPRODUCTION, AND SKILL INSTALL VERIFIED
