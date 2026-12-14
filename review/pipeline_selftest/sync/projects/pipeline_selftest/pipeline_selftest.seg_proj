@@ -1,0 +1,16 @@
+{
+  "name": "pipeline_selftest",
+  "dataset": "public_case_subset",
+  "original_model_file": "DEMO_THRESHOLD_ONLY",
+  "location": "projects/pipeline_selftest",
+  "file_names": [
+    "16_07_04_10W7d_P7040938_000.jpg",
+    "16_08_22_10E4c_P8222713_000.jpg",
+    "16_08_22_10E16a_P8222743_000.jpg",
+    "16_06_21_12E5a_P6210521_000.jpg",
+    "16_06_21_12W5b_P6210424_000.jpg",
+    "16_07_18_10W10d_P7181904_000.jpg",
+    "16_07_04_10E7a_P7041087_000.jpg",
+    "16_06_21_11W8b_P6210465_000.jpg"
+  ]
+}

@@ -1,0 +1,12 @@
+# HTML Build
+
+Input:
+- REPORT_ZH.md
+- METHOD_REVIEW_ZH.md
+- REPRODUCIBILITY_ZH.md
+- case_analysis/case_summary.json
+- case_analysis/pipeline_audit.json
+
+Output: review/report.html
+Result: success
+Validation: title, five major sections, representative image and evidence links present.

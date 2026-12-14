@@ -1,0 +1,20 @@
+# RootPainter Project Audit
+
+Project: pipeline_selftest
+Dataset: public_case_subset
+Declared/dataset images: 8 / 8
+Annotations (train/val): 6 / 2
+Segmentations: 8
+Models: 1 placeholder
+Corrective metric rows: 8
+Measurement files: 1
+Analysis-ready by file counts: True
+
+Corrective metrics:
+- f1 mean: 0.6499; median: 0.6495; range: 0.5719-0.7149
+- precision mean: 0.4831
+- recall mean: 1.0000
+- accuracy mean: 0.9732
+- area_error mean: 10927.75 pixels
+
+Warning: these are threshold-demo masks, not RootPainter predictions.

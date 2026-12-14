@@ -1,0 +1,21 @@
+# RootPainter Review Reproducibility Check
+
+Python: 3.13.5
+
+Case SHA256:
+7e60abe3bfd29f3e6543dfe019b5353ef733ccc1eac47df8a4e54a7495b75571
+
+Case MD5:
+baa1963524602f9d32766f9014b64017
+
+Static file validation: OK
+Case extraction: OK (200 images)
+Case statistics reproduction: OK
+Project audit reproduction: OK
+Measurement summary reproduction: OK
+HTML reproduction: OK
+
+RootPainter trainer execution: SKIPPED (separate GPU/Python environment required)
+Biological treatment inference: SKIPPED (no real biochar treatment dataset)
+
+REPRODUCIBILITY CHECK PASSED

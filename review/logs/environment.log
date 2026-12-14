@@ -1,0 +1,12 @@
+# RootPainter Environment Check
+
+- Python: 3.13.5
+- Bundled trainer source version: 0.3.3
+- Trainer Python requirement: >=3.11,<3.13
+- root-painter-trainer: not installed
+- start-trainer: not found on PATH
+- PyTorch: not installed
+- Training accelerator: not detected
+- Client settings: not found
+
+Result: analysis scripts can run; RootPainter training/segmentation cannot run in this environment.

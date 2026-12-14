@@ -1,0 +1,15 @@
+# RootPainter Measurement Summary
+
+Rows read: 8
+Invalid numeric values: 0
+Rows missing metadata join: 0
+
+Group: selftest
+N: 8
+Mean length_pixels: 3106.12
+SD: 246.819
+Median: 3133
+IQR: 2882.5-3320.25
+Range: 2797-3387
+
+Result: descriptive plumbing test only; no biological mechanism or treatment effect inferred.

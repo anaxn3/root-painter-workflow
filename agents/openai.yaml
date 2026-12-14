@@ -1,0 +1,4 @@
+interface:
+  display_name: "RootPainter Research Workflow"
+  short_description: "RootPainter segmentation, measurement, validation, and summaries"
+  default_prompt: "Use $root-painter-workflow to audit, segment, measure, validate, and summarize a RootPainter project."

@@ -1,0 +1,10 @@
+Repository: https://github.com/Abe404/root_painter.git
+Branch: master
+Commit: 883640e21204c3aac8ad8c6b666a0be235155dde
+Commit date: 2026-12-03T07:53:46Z
+Subject: Fix training progress count for partial batches (#204)
+
+The nested .git directory was intentionally removed from this vendored copy
+so that the complete documentation and source files can be distributed by a
+normal parent Git repository. The provenance and commit above identify the
+exact upstream snapshot.

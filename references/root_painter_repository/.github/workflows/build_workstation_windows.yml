@@ -1,0 +1,51 @@
+name: Build Workstation (Windows)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~\AppData\Local\pip\Cache
+          key: ${{ runner.os }}-pip-${{ hashFiles('trainer/requirements.txt', 'painter/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Build Workstation (Windows)
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+          ./build_workstation_win.ps1
+
+      - name: Build Inno Setup installer
+        shell: pwsh
+        run: iscc painter\src\build\assets\InstallerWorkstation.iss
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: RootPainter-Workstation-Windows-Installer
+          path: dist\RootPainterWorkstationInstaller.exe
+          if-no-files-found: error
+
+      - name: Upload portable
+        uses: actions/upload-artifact@v4
+        with:
+          name: RootPainter-Workstation-Windows-Portable
+          path: dist\RootPainterWorkstation\
+          if-no-files-found: error

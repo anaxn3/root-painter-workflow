@@ -1,0 +1,7 @@
+dataset,user,corrective_r2,dense_r2,source
+Biopores,a,0.78,0.58,Smith et al. 2022 Table 2
+Biopores,b,0.78,0.67,Smith et al. 2022 Table 2
+Nodules,a,0.73,0.89,Smith et al. 2022 Table 2
+Nodules,b,0.69,0.55,Smith et al. 2022 Table 2
+Roots,a,0.89,0.90,Smith et al. 2022 Table 2
+Roots,b,0.92,0.90,Smith et al. 2022 Table 2

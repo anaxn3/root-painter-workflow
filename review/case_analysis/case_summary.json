@@ -1,0 +1,27 @@
+{
+  "source_images": 200,
+  "dimensions": {
+    "665x614": 200
+  },
+  "date_prefix_counts": {
+    "16_06_21": 34,
+    "16_07_04": 44,
+    "16_07_18": 49,
+    "16_08_22": 73
+  },
+  "gray_mean": {
+    "min": 102.61301951948275,
+    "q25": 124.8879215547011,
+    "median": 131.92632068771277,
+    "q75": 139.24194300898827,
+    "max": 167.15070167274865
+  },
+  "gray_std": {
+    "min": 5.880908515035395,
+    "q25": 15.545742122516948,
+    "median": 18.37617752762402,
+    "q75": 20.940045135294245,
+    "max": 31.342838942964008
+  },
+  "note": "Image statistics describe the public training images only. They are not segmentation metrics or root measurements."
+}

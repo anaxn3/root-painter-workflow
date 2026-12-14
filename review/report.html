@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="生物炭—根系界面土壤异质性及多尺度表征 RootPainter 分析复盘">
+  <title>RootPainter 课题分析复盘</title>
+  <style>
+    :root {
+      --ink: #17231f;
+      --muted: #65716c;
+      --paper: #f7f5ef;
+      --surface: #fffefa;
+      --line: #ddd9ce;
+      --green: #256451;
+      --green-soft: #dfeee8;
+      --amber: #9c5d12;
+      --amber-soft: #f6e8cf;
+      --blue: #2f5f83;
+      --shadow: 0 18px 48px rgba(33, 43, 38, .09);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 0%, #e8efe7 0, transparent 30rem),
+        linear-gradient(180deg, #f9f7f1 0, #f4f1e9 100%);
+      font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      line-height: 1.75;
+    }
+
+    a { color: var(--green); text-underline-offset: 3px; }
+    a:hover { color: #123e31; }
+    .progress {
+      position: fixed; inset: 0 auto auto 0; z-index: 100;
+      height: 4px; width: 0; background: linear-gradient(90deg, #2f765f, #a5c86f);
+    }
+    .layout {
+      display: grid; grid-template-columns: 260px minmax(0, 1fr);
+      max-width: 1500px; margin: 0 auto; min-height: 100vh;
+    }
+    aside {
+      position: sticky; top: 0; align-self: start; height: 100vh;
+      padding: 34px 24px; border-right: 1px solid rgba(150, 145, 130, .25);
+      background: rgba(248, 246, 239, .82); backdrop-filter: blur(16px);
+    }
+    .brand-kicker {
+      margin: 0 0 7px; color: var(--green); font-size: 12px;
+      font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+    }
+    .brand-title { margin: 0; font-size: 23px; line-height: 1.25; letter-spacing: -.03em; }
+    .brand-sub { margin: 9px 0 26px; color: var(--muted); font-size: 13px; }
+    nav { display: grid; gap: 6px; }
+    nav a {
+      display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+      color: #44504b; border-radius: 11px; text-decoration: none; font-size: 14px;
+    }
+    nav a::before {
+      content: ""; width: 7px; height: 7px; border: 1px solid #9aa49f;
+      border-radius: 50%; flex: 0 0 auto;
+    }
+    nav a:hover { background: #eeece5; color: var(--ink); }
+    nav a.active { background: var(--green-soft); color: var(--green); font-weight: 750; }
+    nav a.active::before { background: var(--green); border-color: var(--green); }
+    .side-note {
+      margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
+      color: var(--muted); font-size: 12px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+      border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .badge.warn { color: var(--amber); background: var(--amber-soft); }
+    .badge.ok { color: var(--green); background: var(--green-soft); }
+    main { min-width: 0; padding: 44px clamp(24px, 5vw, 78px) 90px; }
+    .hero {
+      position: relative; overflow: hidden; padding: clamp(30px, 5vw, 62px);
+      color: #f9fbf8; border-radius: 26px;
+      background: linear-gradient(135deg, #173b30, #2d5d4c 55%, #5b7858);
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: ""; position: absolute; right: -70px; top: -100px; width: 370px;
+      height: 370px; border-radius: 50%; border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 0 0 42px rgba(255,255,255,.045), 0 0 0 96px rgba(255,255,255,.025);
+    }
+    .hero-kicker { position: relative; z-index: 1; margin: 0 0 15px; color: #d9ebdf; font-weight: 700; letter-spacing: .08em; }
+    .hero h1 { position: relative; z-index: 1; max-width: 900px; margin: 0; font-size: clamp(31px, 5vw, 58px); line-height: 1.13; letter-spacing: -.045em; }
+    .hero p { position: relative; z-index: 1; max-width: 820px; margin: 20px 0 0; color: #e0ebe5; font-size: 17px; }
+    .hero-badges { position: relative; z-index: 1; display: flex; gap: 9px; flex-wrap: wrap; margin-top: 25px; }
+    .hero-badges span { padding: 5px 11px; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; color: #f4faf6; font-size: 12px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 20px 0 48px; }
+    .metric-card {
+      display: grid; padding: 18px 19px; background: rgba(255,254,250,.9);
+      border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 25px rgba(30,45,37,.055);
+    }
+    .metric-card strong { color: var(--green); font-size: 29px; line-height: 1.15; }
+    .metric-card span { margin-top: 5px; font-weight: 750; font-size: 14px; }
+    .metric-card small { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .doc-section {
+      margin: 0 0 34px; padding: clamp(24px, 4vw, 46px);
+      background: rgba(255,254,250,.92); border: 1px solid rgba(213,208,196,.85);
+      border-radius: 22px; box-shadow: 0 12px 36px rgba(38,47,42,.065);
+      scroll-margin-top: 24px;
+    }
+    .section-label { margin: 0 0 4px; color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .doc-section > h1 { margin: 0 0 26px; font-size: clamp(27px, 3vw, 39px); line-height: 1.22; letter-spacing: -.035em; }
+    .doc-section h2 { margin: 2.2em 0 .7em; padding-top: .2em; font-size: 25px; line-height: 1.35; letter-spacing: -.02em; }
+    .doc-section h3 { margin: 1.65em 0 .55em; color: #2f5045; font-size: 19px; }
+    .doc-section p, .doc-section li { font-size: 15.5px; }
+    .doc-section ul, .doc-section ol { padding-left: 1.5em; }
+    .doc-section li + li { margin-top: .35em; }
+    blockquote {
+      margin: 1.4em 0; padding: 14px 18px; color: #354842;
+      border-left: 4px solid #8bb09b; background: #f0f4f0; border-radius: 0 10px 10px 0;
+    }
+    code {
+      padding: .15em .38em; border-radius: 5px; background: #efede7;
+      color: #714425; font-family: Consolas, "SFMono-Regular", monospace; font-size: .9em;
+    }
+    pre {
+      overflow: auto; padding: 18px 20px; border: 1px solid #d7d4cb;
+      border-radius: 13px; background: #1e2925; color: #ecf4ef; line-height: 1.55;
+    }
+    pre code { padding: 0; color: inherit; background: transparent; }
+    .table-wrap, .doc-section { overflow-wrap: anywhere; }
+    table { width: 100%; margin: 1.35em 0; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 10px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+    th { background: #edf2ee; color: #284d40; font-size: 13px; }
+    td { background: #fffefa; font-size: 13.5px; }
+    tr:last-child td { border-bottom: 0; }
+    th:last-child, td:last-child { border-right: 0; }
+    img { display: block; width: min(100%, 1100px); height: auto; margin: 22px auto; border-radius: 15px; box-shadow: 0 12px 30px rgba(20,35,28,.15); }
+    hr { margin: 2.5em 0; border: 0; border-top: 1px solid var(--line); }
+    .evidence-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+    .evidence-card { padding: 18px; border: 1px solid var(--line); border-radius: 15px; background: #faf9f4; }
+    .evidence-card h3 { margin: 0 0 8px; font-size: 16px; }
+    .evidence-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .file-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .file-links a { padding: 8px 12px; border: 1px solid #c9d7d0; border-radius: 999px; background: #f3f7f4; text-decoration: none; font-size: 13px; }
+    .to-top {
+      position: fixed; right: 22px; bottom: 22px; width: 44px; height: 44px;
+      display: grid; place-items: center; border: 0; border-radius: 50%;
+      color: white; background: var(--green); box-shadow: 0 10px 25px rgba(28,67,53,.25);
+      cursor: pointer; text-decoration: none; font-size: 20px;
+    }
+    footer { padding: 28px 4px; color: var(--muted); font-size: 12px; }
+
+    @media (max-width: 1050px) {
+      .layout { display: block; }
+      aside { position: relative; height: auto; padding: 20px 24px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand-sub, .side-note { display: none; }
+      nav { display: flex; overflow-x: auto; padding-bottom: 2px; }
+      nav a { white-space: nowrap; }
+      main { padding: 24px 18px 70px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 650px) {
+      .hero { border-radius: 18px; }
+      .doc-section { padding: 22px 17px; border-radius: 16px; }
+      .metrics, .evidence-grid { grid-template-columns: 1fr; }
+      table { display: block; overflow-x: auto; }
+    }
+    @media print {
+      body { background: white; }
+      .progress, aside, .to-top { display: none; }
+      .layout { display: block; }
+      main { padding: 0; }
+      .doc-section, .hero { box-shadow: none; break-inside: avoid; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="layout">
+    <aside>
+      <p class="brand-kicker">Research Review</p>
+      <h2 class="brand-title">RootPainter 课题分析复盘</h2>
+      <p class="brand-sub">生物炭—根系界面土壤异质性<br>与多尺度表征方法</p>
+      <nav>
+        <a href="#overview" class="active">研究概览</a>
+        <a href="#report">案例复盘</a>
+        <a href="#methods">方法比较</a>
+        <a href="#reproducibility">可复现核查</a>
+        <a href="#deliverables">证据文件</a>
+      </nav>
+      <div class="side-note">
+        <span class="badge ok">公开案例已完成</span><br><br>
+        <span class="badge warn">真实训练受环境门槛阻止</span>
+        <p>报告明确区分模型指标、测量指标和生物学推断。</p>
+      </div>
+    </aside>
+
+    <main>
+      <section id="overview">
+        <div class="hero">
+          <p class="hero-kicker">ROOTPAINTER · 生物炭—根际界面</p>
+          <h1>二维根表型如何进入多尺度界面研究</h1>
+          <p>依托 RootPainter 原论文公开案例，复盘从数据、交互训练、分割、测量到证据解释的完整边界。</p>
+          <div class="hero-badges">
+            <span>经典论文案例</span>
+            <span>官方文档核查</span>
+            <span>证据链可追溯</span>
+            <span>禁止过度解读</span>
+          </div>
+        </div>
+        <div class="metrics">
+    <article class="metric-card">
+      <strong>200</strong>
+      <span>公开案例图像</span>
+      <small>4 个采集日期</small>
+    </article>
+    
+    <article class="metric-card">
+      <strong>0.80</strong>
+      <span>纠正式平均 R²</span>
+      <small>原论文六组训练，Dense 为 0.75</small>
+    </article>
+    
+    <article class="metric-card">
+      <strong>0.973</strong>
+      <span>流程自测 Accuracy</span>
+      <small>阈值演示，不是 RootPainter 性能</small>
+    </article>
+    
+    <article class="metric-card">
+      <strong>0.650</strong>
+      <span>流程自测 F1</span>
+      <small>Area error 均值 10,928 px</small>
+    </article>
+    </div>
+
+        <div class="evidence-grid">
+          <article class="evidence-card">
+            <h3>能说什么</h3>
+            <p>RootPainter 在二维根系、生物孔和根瘤任务中可快速形成可审计分割与测量，适合作为根箱或 rhizotron 表型入口。</p>
+          </article>
+          <article class="evidence-card">
+            <h3>不能说什么</h3>
+            <p>Dice、F1 或 Accuracy 不是生物炭处理效应。没有三维结构与化学证据时，不能据此推断界面机制。</p>
+          </article>
+          <article class="evidence-card">
+            <h3>本次边界</h3>
+            <p>公开案例数据真实；环境不满足 trainer，因此训练与真实推理未执行。演示阈值结果只用于核查流程。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="report" class="doc-section">
+        <p class="section-label">Section 01 · Case Review</p>
+        <h1>生物炭—根系界面土壤异质性及多尺度表征：RootPainter 案例复盘</h1>
+<h2>结论摘要</h2>
+<ol>
+<li>
+<p><strong>RootPainter 适合承担“二维根系分割与表型提取”这一层，不应被外推为完整的跨尺度界面表征方法。</strong> 官方稳定工作流是二维前景/背景分割、纠正式训练、整文件夹推理、长度/计数/区域测量以及 RhizoVision 转换；它不直接给出三维孔隙、孔隙连通性、元素形态或生物炭—矿物界面。</p>
+</li>
+<li>
+<p><strong>模型评价必须与测量一致性和生物学推断分开。</strong> Dice/F1、precision、recall 和 area error 评价的是图像分割；只有当自动提取的长度、计数或直径与独立人工测量一致时，才能支持测量层结论；只有具备合理的处理设计、重复和不确定性时，才能支持处理效应结论。</p>
+</li>
+<li>
+<p><strong>经典论文支持 RootPainter 的“快速、可迁移的二维交互训练”定位，但不支持无条件泛化。</strong> 原论文在根、生物孔和根瘤三个任务上，以不超过 2 小时的纠正式标注获得高准确度模型；六次纠正式实验中五次与人工测量达到 (R^2 \ge 0.70)。平均 (R^2) 为 0.80（SE 0.04），密标注为 0.75（SE 0.07），但不同任务与用户之间差异明显。</p>
+</li>
+<li>
+<p><strong>数据域差异比网络结构差异更重要。</strong> 一项覆盖 9 个根图像数据集的系统比较发现，数据集解释的 Dice 方差为 70.9%，网络结构仅解释 6.7%；不同模型普遍低估细根。对生物炭—根际研究而言，图像采集、生物炭颗粒外观、根密度、土壤背景和独立批次验证应优先于追逐更复杂网络。</p>
+</li>
+<li>
+<p><strong>本次没有真实生物炭处理数据，因此不产生生物炭效应结论。</strong> 本次使用 RootPainter 原论文公开的 200 张菊苣根图像完成公开案例数据审计，并用明确标注为演示的阈值掩膜跑通项目结构、指标汇总、长度导出和结论边界检查。当前机器环境不满足 RootPainter trainer，因此未伪造训练或推理结果。</p>
+</li>
+</ol>
+<h2>一、证据设计</h2>
+<p>本复盘采用四级证据：</p>
+<table>
+<thead>
+<tr>
+<th>证据层</th>
+<th>本次材料</th>
+<th>可以支持的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>官方实现</td>
+<td>RootPainter 仓库、README、mini guide、FAQ、源码</td>
+<td>软件支持什么操作、目录结构、指标定义和已知限制</td>
+</tr>
+<tr>
+<td>同行评议方法证据</td>
+<td>Smith et al. 2022；9 数据集分割比较</td>
+<td>RootPainter 的历史表现、任务范围、跨数据域风险</td>
+</tr>
+<tr>
+<td>公开案例数据</td>
+<td>Zenodo 10.5281/zenodo.3754046 的 200 张菊苣根训练图像</td>
+<td>数据尺度、采集批次和图像变异性</td>
+</tr>
+<tr>
+<td>本机复现实验</td>
+<td>环境检查、项目结构审计、阈值演示掩膜、测量汇总</td>
+<td>工具链与数据契约能否正确工作；不能证明软件模型性能</td>
+</tr>
+</tbody>
+</table>
+<p>完整“主张—来源—可允许用法”映射见 <a href="case_analysis/evidence_chain.csv">evidence_chain.csv</a>。</p>
+<h2>二、经典案例与全流程复盘</h2>
+<h3>2.1 公开案例</h3>
+<p>使用 RootPainter 原论文发布的 <code>towers_750_training.zip</code>：</p>
+<ul>
+<li>DOI：<a href="https://doi.org/10.5281/zenodo.3754046" target="_blank" rel="noopener noreferrer">https://doi.org/10.5281/zenodo.3754046</a></li>
+<li>图像数：200</li>
+<li>全部尺寸：665 × 614 像素</li>
+<li>时间前缀：34、44、49、73 张，分别对应 2016-06-21、07-04、07-18、08-22 四个日期</li>
+<li>8 位灰度均值：中位数 131.93，四分位范围 124.89–139.24</li>
+<li>灰度标准差：中位数 18.38，四分位范围 15.55–20.94</li>
+<li>压缩包 MD5：<code>BAA1963524602F9D32766F9014B64017</code></li>
+<li>压缩包 SHA256：<code>7E60ABE3BFD29F3E6543DFE019B5353EF733CCC1EAC47DF8A4E54A7495B75571</code></li>
+</ul>
+<p>代表性图像见：</p>
+<p><img loading="lazy" alt="公开案例代表图像" src="case_analysis/representative_contact_sheet.jpg"></p>
+<p>这些图像包含低对比度、细根、根系部分遮挡、土壤纹理变化和不同采集时间。即使尺寸完全相同，灰度分布仍明显变化，说明“同尺寸”不等于“同数据域”。</p>
+<h3>2.2 官方流程与实际执行状态</h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>官方方法</th>
+<th>本次执行</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>环境</td>
+<td>Python 3.11/3.12、PyTorch、GPU、client/server、共享 sync dir</td>
+<td>检查到 Python 3.13.5、无 trainer、无 PyTorch、无 GPU</td>
+<td>被环境门槛阻止</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>从代表性图像创建训练集，允许随机抽样、每图切片和目标尺寸</td>
+<td>下载、校验、解压 200 张公开图像；核查尺寸、批次和灰度分布</td>
+<td>完成</td>
+</tr>
+<tr>
+<td>项目</td>
+<td>创建 <code>.seg_proj</code>、annotations、models、segmentations、logs</td>
+<td>用 8 张公开图像和明确标注的演示掩膜建立数据契约自测项目</td>
+<td>仅流程自测</td>
+</tr>
+<tr>
+<td>训练</td>
+<td>2 张清晰标注后启动，再补 4 张并切换纠错；慢服务器建议先标注 12–18 张</td>
+<td>当前环境不满足运行条件，未执行</td>
+<td>阻止，无伪造结果</td>
+</tr>
+<tr>
+<td>分割</td>
+<td>选择最终模型，对完整文件夹运行 segment folder</td>
+<td>使用亮度阈值生成演示掩膜，仅验证目录和指标处理</td>
+<td>仅流程自测</td>
+</tr>
+<tr>
+<td>指标</td>
+<td>导出 corrected segmentation metrics</td>
+<td>审计 8 条演示指标；检查 F1、precision、recall、accuracy、area error</td>
+<td>完成</td>
+</tr>
+<tr>
+<td>测量</td>
+<td>提取长度、计数或区域属性</td>
+<td>按官方骨架化规则从演示掩膜导出 <code>length_pixels</code></td>
+<td>完成</td>
+</tr>
+<tr>
+<td>结论</td>
+<td>连接模型、测量、实验设计三个证据层</td>
+<td>明确停止在模型边界，不生成生物炭效应</td>
+<td>完成边界审查</td>
+</tr>
+</tbody>
+</table>
+<p>环境原始核查见 <a href="case_analysis/environment_check.md">environment_check.md</a>，自测项目审计见 <a href="case_analysis/pipeline_audit.json">pipeline_audit.json</a>。</p>
+<h2>三、模型评价边界</h2>
+<h3>3.1 公开论文的模型证据</h3>
+<p>Smith et al. (2022) 在六组“数据集 × 用户”任务中比较纠正式与密标注：</p>
+<table>
+<thead>
+<tr>
+<th>数据集</th>
+<th style="text-align: right;">用户</th>
+<th style="text-align: right;">纠正式 (R^2)</th>
+<th style="text-align: right;">密标注 (R^2)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>生物孔</td>
+<td style="text-align: right;">A</td>
+<td style="text-align: right;">0.78</td>
+<td style="text-align: right;">0.58</td>
+</tr>
+<tr>
+<td>生物孔</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">0.78</td>
+<td style="text-align: right;">0.67</td>
+</tr>
+<tr>
+<td>根瘤</td>
+<td style="text-align: right;">A</td>
+<td style="text-align: right;">0.73</td>
+<td style="text-align: right;">0.89</td>
+</tr>
+<tr>
+<td>根瘤</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">0.69</td>
+<td style="text-align: right;">0.55</td>
+</tr>
+<tr>
+<td>根</td>
+<td style="text-align: right;">A</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">0.90</td>
+</tr>
+<tr>
+<td>根</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">0.90</td>
+</tr>
+</tbody>
+</table>
+<p>原论文的结论是：六次纠正式训练中五次达到了 (R^2 \ge 0.70)；自动测量通常能在 2 小时内训练到与人工测量强相关，且不少数据可在一天内完成标注、训练和处理。</p>
+<p>但本复盘不把“平均更好”写成“每次更好”：密标注在根瘤 A 与根系 A/B 中同样达到 0.89–0.90；根瘤 B 的纠正式结果只有 0.69。应保留任务、用户、样本构成和失败案例。</p>
+<p>来源：<a href="https://doi.org/10.1111/nph.18387" target="_blank" rel="noopener noreferrer">RootPainter 原始论文</a>。</p>
+<h3>3.2 本次流程自测为何能说明指标问题</h3>
+<p>8 张公开图像的演示阈值掩膜产生了如下结果：</p>
+<ul>
+<li>accuracy 平均 0.973</li>
+<li>recall 平均 1.000</li>
+<li>precision 平均 0.483</li>
+<li>F1/Dice 平均 0.650</li>
+<li>有符号 area error 平均 +10,928 像素</li>
+</ul>
+<p>这组结果不是 RootPainter 模型性能，而是刻意构造的 dilation 演示。它清楚说明：当背景像素远多于目标时，accuracy 可以很高，但目标区域显著膨胀，precision、Dice 和 area error 会暴露更直接的问题。因此不能只报告 accuracy。</p>
+<h3>3.3 建议的模型评价顺序</h3>
+<ol>
+<li>先确认测试图像未参与训练，并覆盖处理组、采集日期和困难目标。</li>
+<li>报告 F1/Dice、precision、recall 和 signed area error，而不只报告 accuracy。</li>
+<li>检查面积偏差是否会影响下游长度、直径或计数。</li>
+<li>检查漂移方向：模型是否更易漏检细根、把相邻根连成一片、把土壤暗纹识别为根。</li>
+<li>使用随机复合图和失败案例，而不是只展示最佳图。</li>
+<li>在独立批次上验证模型，而不是在同一批校正图像上重复评价。</li>
+</ol>
+<p>RootPainter 的 corrected metrics 只有在“该图像中的错误已基本全部校正”时才是误差估计。高 Dice 也不自动保证长度、分枝或直径正确。</p>
+<h2>四、与高水平方法方案的比对</h2>
+<h3>4.1 RootPainter 的合理位置</h3>
+<p>RootPainter 位于“二维图像 → 根系/生物孔/根瘤掩膜 → 形态测量”这一层。它可以显著降低稠密像素标注成本，适合：</p>
+<ul>
+<li>根箱和 rhizotron 时序图像；</li>
+<li>根系与土壤背景复杂度中等、可通过纠正迭代改进的任务；</li>
+<li>用同一模型批量处理不同处理组或时间点；</li>
+<li>先快速形成可量化表型，再定位 ROI 开展 µCT、化学成像或纳米尺度分析。</li>
+</ul>
+<p>它不直接回答：</p>
+<ul>
+<li>生物炭是否改变三维孔隙连通性和迂曲度；</li>
+<li>根—生物炭直接接触面积是否增加；</li>
+<li>炭际 pH、DOC、O₂、氧化还原或矿物转化如何变化；</li>
+<li>有机—矿物界面的分子组成和元素形态；</li>
+<li>处理效应是否具有田间代表性。</li>
+</ul>
+<h3>4.2 与界面多尺度方法链的关系</h3>
+<table>
+<thead>
+<tr>
+<th>方法层</th>
+<th>主要输出</th>
+<th>与 RootPainter 的关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RootPainter / RhizoVision</td>
+<td>二维根长、计数、直径、根系形态</td>
+<td>提供高通量根表型和 ROI 筛选</td>
+</tr>
+<tr>
+<td>X-ray µCT</td>
+<td>三维根、孔隙、连通性、根土接触</td>
+<td>补充第三维和物理结构；需处理分辨率—样品尺寸权衡</td>
+</tr>
+<tr>
+<td>平面光极、酶谱、DGT</td>
+<td>pH/O₂、酶活、有效态元素二维热点</td>
+<td>补充功能化学场；需校准、时间积分和边界层控制</td>
+</tr>
+<tr>
+<td>µXRF、XAS、Raman、SEM-EDS</td>
+<td>元素分布、形态和矿物关联</td>
+<td>对 µCT/根际热点进行靶向化学解释</td>
+</tr>
+<tr>
+<td>NanoSIMS、ToF-SIMS、FIB-SEM</td>
+<td>微米—纳米尺度同位素、元素和有机—矿物界面</td>
+<td>在已定位 ROI 上提供机制证据，覆盖面积有限</td>
+</tr>
+<tr>
+<td>空间组学</td>
+<td>根系/根际微生物和代谢物空间组织</td>
+<td>与结构和化学图像配准后解释生物过程</td>
+</tr>
+</tbody>
+</table>
+<p>2026 年土壤成像与空间组学综述强调，根—土系统的异质性跨越根系统、单根和根组织尺度，单一模态无法建立完整机制链：<a href="https://doi.org/10.1016/j.xplc.2026.101890" target="_blank" rel="noopener noreferrer">Colombi et al. 2026</a>。RootPainter 应作为这条链的入口或二维表型层，而不是整条链本身。</p>
+<h2>五、面向课题的研究设计</h2>
+<p>建议把 RootPainter 放在以下流程：</p>
+<ol>
+<li><strong>田间或根箱尺度</strong>：记录处理、样点、植株、时间、相机、曝光和像素尺度。</li>
+<li><strong>二维动态筛选</strong>：用同一模型处理所有处理组，比较根长、根密度、直径分级和时间增长率。</li>
+<li><strong>定位热点</strong>：根据二维图像选择根—生物炭接触区、异常根生长区或高根密度区。</li>
+<li><strong>三维结构</strong>：对同一位置或邻近重复样品做 µCT，量化孔隙、连通性、根土接触和生物炭颗粒位置。</li>
+<li><strong>二维化学场</strong>：联用光极、DGT 或酶谱，识别 pH、O₂、有效态 P 和酶活热点。</li>
+<li><strong>靶向化学成像</strong>：在相同 ROI 或其切片上做 µXRF、Raman、SEM-EDS、XAS 或 NanoSIMS。</li>
+<li><strong>结构—功能关联</strong>：检验根表型与孔隙连通性、化学热点、微生物功能之间是否空间共定位。</li>
+<li><strong>独立验证</strong>：按采集日期、处理组或田块留出外部验证集，避免同一图像既训练又评价。</li>
+</ol>
+<p>对于生物炭处理，尤其应补足：</p>
+<ul>
+<li>黑色生物炭颗粒与暗根、阴影、孔隙的混淆；</li>
+<li>不同粒径、老化阶段和含水状态；</li>
+<li>根与生物炭直接接触、邻近不接触和远离生物炭三个微域；</li>
+<li>charosphere 与 rhizosphere 重叠区的独立标记；</li>
+<li>同一植株多图造成的伪重复。</li>
+</ul>
+<h2>六、可在综述中使用的结论句式</h2>
+<p>可支持的表述：</p>
+<blockquote>
+<p>RootPainter 将交互式纠正式标注与 U-Net 分割连接起来，在根、生物孔和根瘤任务中将二维像素级分割转化为可测量的对象，并在原论文的限制性实验中显著降低了标注负担。</p>
+<p>现有证据表明，二维根系分割性能更多受到数据域和图像条件影响；因此，生物炭—根际研究应把独立批次验证、细根误差和面积偏差视为核心方法学问题。</p>
+<p>根际异质性研究需要将二维根系表型与三维结构和原位化学成像关联，单一图像分割软件不能替代多尺度界面表征。</p>
+</blockquote>
+<p>不应直接使用：</p>
+<blockquote>
+<p>“RootPainter 的 Dice 为 0.9，因此生物炭增加了根系生长。”</p>
+<p>“公开根图像案例证明该模型可直接用于任何生物炭土壤。”</p>
+<p>“根长像素数可直接视为物理长度。”</p>
+</blockquote>
+<h2>七、结论</h2>
+<p>RootPainter 最有价值的贡献是降低二维交互式分割和模型再训练门槛，使根系图像能够形成可审计的批量测量结果。对“生物炭—根系界面土壤异质性及多尺度表征方法”而言，它是高通量二维表型入口，而不是界面化学、三维结构和机制验证的替代品。</p>
+<p>本次公开案例复盘支持“方法可用性和流程可复制性”，不支持任何生物炭处理效应。真正的研究结论必须在获得匹配的处理设计、真实 RootPainter 推理结果、独立人工测量以及结构与化学证据后再形成。</p>
+<h2>主要来源</h2>
+<ul>
+<li><a href="https://doi.org/10.1111/nph.18387" target="_blank" rel="noopener noreferrer">RootPainter 原始论文</a></li>
+<li><a href="https://github.com/Abe404/root_painter" target="_blank" rel="noopener noreferrer">RootPainter 官方仓库</a></li>
+<li><a href="https://doi.org/10.5281/zenodo.3754046" target="_blank" rel="noopener noreferrer">公开案例数据</a></li>
+<li><a href="https://doi.org/10.1093/aobpla/plab056" target="_blank" rel="noopener noreferrer">RhizoVision Explorer</a></li>
+<li><a href="https://doi.org/10.1111/nph.16544" target="_blank" rel="noopener noreferrer">MIAPPE 1.1</a></li>
+<li><a href="https://doi.org/10.1038/s41592-023-01987-9" target="_blank" rel="noopener noreferrer">QUAREP-LiMi 图像报告清单</a></li>
+<li><a href="https://doi.org/10.1186/s13007-026-01533-6" target="_blank" rel="noopener noreferrer">九数据集根系分割比较</a></li>
+<li><a href="https://doi.org/10.1016/j.xplc.2026.101890" target="_blank" rel="noopener noreferrer">土壤成像与空间组学整合综述</a></li>
+<li><a href="https://doi.org/10.1021/acs.est.2c07340" target="_blank" rel="noopener noreferrer">根际关联成像工作流</a></li>
+<li><a href="https://doi.org/10.1038/s41467-022-32819-7" target="_blank" rel="noopener noreferrer">生物炭 SOC 界面微区案例</a></li>
+</ul>
+      </section>
+
+      <section id="methods" class="doc-section">
+        <p class="section-label">Section 02 · Method Review</p>
+        <h1>多尺度表征方法复盘与综述写作材料</h1>
+<h2>范围</h2>
+<p>本复盘把“生物炭—根系界面土壤异质性”拆成三个空间对象：</p>
+<ul>
+<li><strong>Rhizosphere</strong>：受活根影响的土壤区域；</li>
+<li><strong>Charosphere</strong>：受生物炭颗粒物理、化学和生物作用影响的邻近土壤区域；</li>
+<li><strong>直接接触区</strong>：根、生物炭、土壤矿物和微生物共同出现的狭窄界面。</li>
+</ul>
+<p>有效研究应同时说明测的是哪一种区域、距离如何定义、分辨率和时间窗是什么。</p>
+<h2>方法比较</h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>空间信息</th>
+<th>主要优势</th>
+<th>主要局限与瓶颈</th>
+<th>在课题中的位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RootPainter</td>
+<td>二维像素级根系掩膜</td>
+<td>交互纠正、快速再训练、批量分割、长度/计数/区域导出</td>
+<td>依赖 GPU；二维；稳定 GUI 以二分类为主；细根漏检和面积偏差；黑色生物炭易造成域偏移</td>
+<td>根箱/rhizotron 高通量根表型</td>
+</tr>
+<tr>
+<td>RhizoVision Explorer</td>
+<td>二维根长、直径分级、分枝等</td>
+<td>指标标准化、适合高对比度洗根/根箱图像、可接 RootPainter 掩膜</td>
+<td>对重叠根和复杂土壤背景有限；不能解释界面化学</td>
+<td>根系形态的二次测量</td>
+</tr>
+<tr>
+<td>人工网格交点法</td>
+<td>二维根密度</td>
+<td>解释直观、历史可比</td>
+<td>耗工时、观察者偏差、难以扩展到多处理和大样本</td>
+<td>独立金标准或小样本校准</td>
+</tr>
+<tr>
+<td>X-ray µCT</td>
+<td>三维根、孔隙、颗粒、根土接触</td>
+<td>无损三维结构、可算连通性和孔径分布</td>
+<td>分辨率—视场权衡；根/水/有机质灰度重叠；分割敏感性；辐射和样品尺寸限制</td>
+<td>结构和物理异质性核心方法</td>
+</tr>
+<tr>
+<td>中子成像</td>
+<td>三维含水量和根水吸收</td>
+<td>对水高度敏感，可补 X-ray 对水不敏感的缺陷</td>
+<td>分辨率较低、设施稀缺、矿物基质信息弱</td>
+<td>水分异质性和功能验证</td>
+</tr>
+<tr>
+<td>MRI</td>
+<td>三维水、根和部分有机质</td>
+<td>对水与某些软组织有优势</td>
+<td>设备、噪声、样品尺寸和土壤磁性伪影</td>
+<td>特定体系的水—根协同</td>
+</tr>
+<tr>
+<td>平面光极</td>
+<td>二维 pH、O₂、CO₂ 场</td>
+<td>原位、时间分辨、可观察根际动态</td>
+<td>传感器边界层、校准、光漂白、只能测有限化学变量</td>
+<td>根际瞬时功能热点</td>
+</tr>
+<tr>
+<td>土壤酶谱</td>
+<td>二维酶活热点</td>
+<td>定位胞外酶功能、与根和有机质热点关联</td>
+<td>半定量、底物依赖、基质淬灭、破坏表面结构</td>
+<td>生物功能异质性</td>
+</tr>
+<tr>
+<td>DGT</td>
+<td>二维有效态元素/溶质</td>
+<td>时间积分、亚毫米定位、可与 LA-ICP-MS 联用</td>
+<td>扩散层设计、部署时间、物种选择性、边界扰动</td>
+<td>养分/污染物有效态梯度</td>
+</tr>
+<tr>
+<td>µXRF / XAS</td>
+<td>元素分布与形态</td>
+<td>同步辐射可高分辨映射元素和氧化态</td>
+<td>小视场、轻元素灵敏度有限、束流损伤、样品制备</td>
+<td>根际元素热点与矿物转化</td>
+</tr>
+<tr>
+<td>Raman / FTIR</td>
+<td>分子和官能团组成</td>
+<td>可识别生物炭芳香结构、矿物和有机组分</td>
+<td>荧光、信噪比、空间分辨率和代表性</td>
+<td>生物炭老化与有机—矿物关联</td>
+</tr>
+<tr>
+<td>SEM/FIB-SEM-EDS</td>
+<td>微米—纳米形貌和元素</td>
+<td>直接观察孔隙、涂层、微生物和矿物接触</td>
+<td>表面/局部、样品脱水或包埋、电子束损伤</td>
+<td>界面超微结构</td>
+</tr>
+<tr>
+<td>NanoSIMS / ToF-SIMS</td>
+<td>纳米—微米同位素和化学图</td>
+<td>可追踪 13C、15N 和微生物—矿物交换</td>
+<td>视场很小、真空、样品制备改变结构、通量低</td>
+<td>机制验证和同位素示踪</td>
+</tr>
+<tr>
+<td>稳定同位素与 bulk 分析</td>
+<td>碳/氮去向和稳定性</td>
+<td>定量、成熟、可做质量平衡</td>
+<td>丢失空间信息；生物炭与 SOC 碳源区分存在方法偏差</td>
+<td>全系统碳氮收支</td>
+</tr>
+<tr>
+<td>空间组学</td>
+<td>微生物、代谢物、转录等空间组织</td>
+<td>可将分子功能放入结构背景</td>
+<td>成本高、方法和配准复杂、土壤基质干扰大</td>
+<td>热点机制解释</td>
+</tr>
+</tbody>
+</table>
+<h2>RootPainter 的优缺点</h2>
+<p>优势：</p>
+<ul>
+<li>用户界面降低深度模型训练门槛；</li>
+<li>纠正式标注把人工精力集中在当前模型真正出错的位置；</li>
+<li>可在训练中观察分割和指标，不必先建立全量稠密标注；</li>
+<li>已证明可迁移到根、生物孔和根瘤等不同目标；</li>
+<li>输出可连接 RhizoVision，形成批量根系指标。</li>
+</ul>
+<p>瓶颈：</p>
+<ul>
+<li>训练和推理需要合适 GPU，云同步和文件一致性会形成额外故障点；</li>
+<li>稳定工作流主要针对二维二分类，复杂多类别或三维结构并非开箱即用；</li>
+<li>纠错指标只覆盖人工实际定义的区域，不是独立全像素金标准；</li>
+<li>高 Dice 可与系统性细根漏检共存；</li>
+<li>模型在不同采集日期、生物炭外观和土壤湿度下可能发生域漂移；</li>
+<li>目前浏览器搜索/模型工厂的进步不会自动消除标注、验证和实验设计问题。</li>
+</ul>
+<h2>与高水平方法学的关键对照</h2>
+<h3>数据标准化</h3>
+<p>MIAPPE 1.1 要求系统记录实验、地点、材料、处理、表型和环境元数据。RootPainter 导出的 <code>file_name</code> 只能作为连接键，不能替代样点、植株、处理和批次信息。综述或研究论文应至少保留：</p>
+<ul>
+<li>实验地点、土类、作物、基因型、处理与重复；</li>
+<li>生物炭原料、热解温度、粒径、投加量、老化时间；</li>
+<li>成像设备、曝光、分辨率、像素尺度、裁剪；</li>
+<li>模型版本、训练集范围、测试集留出方式；</li>
+<li>RootPainter、RhizoVision 以及脚本版本。</li>
+</ul>
+<p>依据：<a href="https://doi.org/10.1111/nph.16544" target="_blank" rel="noopener noreferrer">MIAPPE 1.1</a>。</p>
+<h3>图像分析报告</h3>
+<p>QUAREP-LiMi 图像分析清单建议说明图像处理、分割、阈值、颜色、随机抽样、人工交互和代码/数据可及性。对于本课题，建议同时报告：</p>
+<ul>
+<li>代表性成功与失败复合图；</li>
+<li>指标分布而非单一平均值；</li>
+<li>不同处理组的面积偏差方向；</li>
+<li>训练集是否包含生物炭丰富区域；</li>
+<li>外部验证的采集批次和时间跨度。</li>
+</ul>
+<p>依据：<a href="https://doi.org/10.1038/s41592-023-01987-9" target="_blank" rel="noopener noreferrer">Nature Methods 图像报告清单</a>。</p>
+<h3>方法组合</h3>
+<p>Roose et al. 将根际结构、化学成像与孔隙尺度建模放在同一框架中，强调图像必须服务于可验证的机理模型：<a href="https://doi.org/10.1007/s11104-016-2872-7" target="_blank" rel="noopener noreferrer">根际成像与模型综述</a>。</p>
+<p>Lippold et al. 的关联流程先由 X-ray CT 找根，再对同一位置开展光镜、µXRF、SEM、NanoSIMS 和 LA-IRMS，为“先定位、后高分辨”提供了可执行范式：<a href="https://doi.org/10.1021/acs.est.2c07340" target="_blank" rel="noopener noreferrer">Correlative Imaging of the Rhizosphere</a>。</p>
+<p>RootPainter 可以产生二维候选热点和根形态数据，但不能替代该关联流程。</p>
+<h2>现有瓶颈</h2>
+<h3>1. 跨尺度覆盖与分辨率矛盾</h3>
+<p>大样品提供代表性，高分辨率揭示细根和纳米界面，但两者很难同时满足。可行方案是分级采样和同一 ROI 关联成像，而不是单一“万能分辨率”。</p>
+<h3>2. 生物炭与根/有机质的图像混淆</h3>
+<p>生物炭颗粒、根系、暗色孔隙和土壤有机质可能具有相近灰度。RootPainter 的 RGB 输入可能利用颜色、纹理和上下文，但 treatment-specific 外观仍会造成域偏移。必须设置含生物炭、老化生物炭和根—炭接触的独立测试集。</p>
+<h3>3. 二维切面不代表三维连通性</h3>
+<p>二维根长或接触长度可能受切面方向影响。引入 µCT 三维连通性、迂曲度和真实接触面积可补足这一缺陷。</p>
+<h3>4. 化学热点与生物功能的错位</h3>
+<p>pH、O₂、P、酶活和微生物分布并不同步。单一化学图不能解释功能，需要时间分辨光极、酶谱、同位素和微生物证据。</p>
+<h3>5. 采样改变界面</h3>
+<p>根箱表面、切片、干燥和真空会改变水分、氧化还原状态与空间结构。应使用快速冷冻、非破坏成像、同一 ROI 配准和适当的对照保存流程。</p>
+<h3>6. 数据统计的伪重复</h3>
+<p>同株多图、同土柱多切面、同田块多样点并不独立。RootPainter 的每图输出必须回到植株、土柱、小区或田间重复层级再做推断。</p>
+<h2>对综述写作的建议结构</h2>
+<ol>
+<li><strong>界面概念</strong>：rhizosphere、charosphere 与直接接触区的定义和重叠。</li>
+<li><strong>结构异质性</strong>：团聚体、孔隙、连通性、根土接触和生物炭颗粒分布。</li>
+<li><strong>化学异质性</strong>：pH、DOC、有效态元素、氧化还原和矿物形态。</li>
+<li><strong>生物异质性</strong>：根际微生物、酶活、菌丝和根—生物炭定殖。</li>
+<li><strong>二维表型</strong>：RootPainter、RhizoVision 与人工校准。</li>
+<li><strong>三维结构</strong>：µCT、MRI、中子成像。</li>
+<li><strong>原位化学与谱学</strong>：光极、DGT、酶谱、XRF、XAS、Raman。</li>
+<li><strong>纳米与空间组学</strong>：NanoSIMS、ToF-SIMS、FIB-SEM、MALDI/空间组学。</li>
+<li><strong>数据与模型</strong>：ROI 配准、结构—功能建模、误差传播和尺度外推。</li>
+<li><strong>研究空白</strong>：跨批次验证、细根偏差、生物炭颗粒识别、时间动态和因果验证。</li>
+</ol>
+<h2>推荐综述判断</h2>
+<p>RootPainter 类工具代表的是“高通量、低标注门槛的二维表型层”，其价值在于快速生成可审计根表型并定位 ROI；真正解释生物炭—根际界面异质性，需要把二维根表型、三维孔隙结构和原位化学/生物成像连接起来。现有瓶颈不是缺少单一仪器，而是缺少跨尺度配准、误差传播、独立验证和可重复的数据组织。</p>
+      </section>
+
+      <section id="reproducibility" class="doc-section">
+        <p class="section-label">Section 03 · Reproducibility</p>
+        <h1>可复现核查与方法复盘</h1>
+<h2>核查结论</h2>
+<p>本次完成了：</p>
+<ul>
+<li>官方 RootPainter 仓库版本核对；</li>
+<li>RootPainter 原论文公开案例的下载、校验和图像审计；</li>
+<li>Python/训练器/PyTorch/GPU 环境检查；</li>
+<li>数据项目目录和 CSV 产物审计；</li>
+<li>基于 8 张公开图像的演示掩膜、指标和长度提取；</li>
+<li>公开论文六组 (R^2) 结果的重新整理；</li>
+<li>证据链、可允许结论和禁用结论编写。</li>
+</ul>
+<p>本次未完成：</p>
+<ul>
+<li>RootPainter trainer 的真实启动；</li>
+<li>真实纠正式标注与网络训练；</li>
+<li>使用训练模型对完整案例执行 segment folder。</li>
+</ul>
+<p>原因是当前 Python 3.13.5 超出当前 trainer 的 <code>&gt;=3.11,&lt;3.13</code> 要求，且未安装 PyTorch、<code>root-painter-trainer</code>，未检测到 GPU，未建立 client sync 配置。因此不能声称已经得到真实 RootPainter 推理结果。</p>
+<h2>环境证据</h2>
+<p>见 <a href="case_analysis/environment_check.md">environment_check.md</a>。</p>
+<p>核心状态：</p>
+<pre><code class="language-text">Python 3.13.5
+RootPainter trainer requirement: &gt;=3.11,&lt;3.13
+root-painter-trainer: not installed
+PyTorch: not installed
+Training accelerator: not detected
+</code></pre>
+<h2>上游版本与来源</h2>
+<ul>
+<li>RootPainter commit：<code>883640e21204c3aac8ad8c6b666a0be235155dde</code></li>
+<li>RootPainter trainer source version：<code>0.3.3</code></li>
+<li>方法论文：<a href="https://doi.org/10.1111/nph.18387" target="_blank" rel="noopener noreferrer">https://doi.org/10.1111/nph.18387</a></li>
+<li>公开案例：<a href="https://doi.org/10.5281/zenodo.3754046" target="_blank" rel="noopener noreferrer">https://doi.org/10.5281/zenodo.3754046</a></li>
+<li>案例压缩包：<code>towers_750_training.zip</code></li>
+</ul>
+<h2>数据校验</h2>
+<p>公开案例：</p>
+<ul>
+<li>文件：<code>case_data/towers_750_training.zip</code></li>
+<li>大小：11,859,365 bytes</li>
+<li>MD5：<code>BAA1963524602F9D32766F9014B64017</code></li>
+<li>SHA256：<code>7E60ABE3BFD29F3E6543DFE019B5353EF733CCC1EAC47DF8A4E54A7495B75571</code></li>
+<li>解压图像：200 张</li>
+<li>尺寸一致性：100% 为 665 × 614</li>
+<li>四个日期前缀：34、44、49、73 张</li>
+</ul>
+<p>论文 PDF：</p>
+<ul>
+<li>文件：<code>case_data/RootPainter_2022.pdf</code></li>
+<li>SHA256：<code>912FD4911906F45952EA3A794EAF3DC4E0400AFE10E2B7C7A639A48E69A9781D</code></li>
+</ul>
+<h2>可复现命令</h2>
+<h3>1. 检查 RootPainter 环境</h3>
+<pre><code class="language-powershell">python &quot;C:\Users\116机房教师端\.codex\skills\root-painter-workflow\scripts\check_environment.py&quot;
+</code></pre>
+<h3>2. 重新生成公开案例统计与图像总览</h3>
+<pre><code class="language-powershell">python &quot;C:\Users\116机房教师端\Desktop\skill\root-painter-topic-review\scripts\analyze_public_case.py&quot; `
+  --dataset-dir &quot;C:\Users\116机房教师端\Desktop\skill\root-painter-topic-review\case_data\extracted\towers_750_training&quot; `
+  --output-dir &quot;C:\Users\116机房教师端\Desktop\skill\root-painter-topic-review\case_analysis&quot; `
+  --representatives 8
+</code></pre>
+<h3>3. 重建演示自测项目</h3>
+<pre><code class="language-powershell">python &quot;C:\Users\116机房教师端\Desktop\skill\root-painter-topic-review\scripts\build_pipeline_selftest.py&quot;
+</code></pre>
+<p>如果 <code>pipeline_selftest</code> 已存在，脚本会拒绝覆盖，避免误删除已有结果。</p>
+<h3>4. 审计项目产物</h3>
+<pre><code class="language-powershell">python &quot;C:\Users\116机房教师端\.codex\skills\root-painter-workflow\scripts\audit_project.py&quot; `
+  --sync-dir &quot;C:\Users\116机房教师端\Desktop\skill\root-painter-topic-review\pipeline_selftest\sync&quot; `
+  --json-out &quot;C:\Users\116机房教师端\Desktop\skill\root-painter-topic-review\case_analysis\pipeline_audit.json&quot;
+</code></pre>
+<h3>5. 汇总演示长度</h3>
+<pre><code class="language-powershell">python &quot;C:\Users\116机房教师端\.codex\skills\root-painter-workflow\scripts\summarize_measurements.py&quot; `
+  --measurements &quot;C:\Users\116机房教师端\Desktop\skill\root-painter-topic-review\pipeline_selftest\sync\projects\pipeline_selftest\results\lengths.csv&quot; `
+  --metadata &quot;C:\Users\116机房教师端\Desktop\skill\root-painter-topic-review\pipeline_selftest\metadata.csv&quot; `
+  --output &quot;C:\Users\116机房教师端\Desktop\skill\root-painter-topic-review\case_analysis\pipeline_measurement_summary.md&quot; `
+  --csv-output &quot;C:\Users\116机房教师端\Desktop\skill\root-painter-topic-review\case_analysis\pipeline_measurement_summary.csv&quot;
+</code></pre>
+<h2>自测项目核查</h2>
+<p><a href="case_analysis/pipeline_audit.json">pipeline_audit.json</a> 显示：</p>
+<ul>
+<li>声明图像 8，数据集图像 8；</li>
+<li>train/val 标注 6/2；</li>
+<li>segmentation 8；</li>
+<li>模型占位文件 1；</li>
+<li>corrected metric 8 行；</li>
+<li>length measurement 1 个；</li>
+<li>文件级分析完整性为 true。</li>
+</ul>
+<p>这里“模型占位文件”明确命名为 <code>DEMO_THRESHOLD_ONLY.pkl</code>，实际内容是说明文本，不是可加载的 RootPainter 模型。所有演示掩膜均来自简单亮度阈值和形态学膨胀，不是 RootPainter 推理。</p>
+<h2>可复现边界</h2>
+<p>本核查可复现：</p>
+<ul>
+<li>数据来源、校验和、数量、尺寸与图像灰度统计；</li>
+<li>RootPainter 环境门槛；</li>
+<li>项目目录与输出类型；</li>
+<li>CSV 解析、指标汇总、长度骨架化和分组汇总；</li>
+<li>结论边界与证据链。</li>
+</ul>
+<p>本核查不能复现或证明：</p>
+<ul>
+<li>原论文模型在本次机器上的实际准确率；</li>
+<li>公开根图像可以直接迁移到生物炭土壤；</li>
+<li>演示阈值掩膜具有根系生物学意义；</li>
+<li>任何生物炭处理效应；</li>
+<li>RootPainter 能独立完成三维和化学界面表征。</li>
+</ul>
+<h2>真实项目的最低复现包</h2>
+<p>当具备 Python 3.11/3.12、GPU 和 RootPainter client/server 后，应补齐：</p>
+<ol>
+<li>RootPainter sync 目录与原始图像。</li>
+<li><code>.seg_proj</code> 与训练/验证标注。</li>
+<li>模型 <code>.pkl</code>/<code>.pth</code> 和版本记录。</li>
+<li>最终 segment folder 输出。</li>
+<li>corrected metrics CSV 与指标图。</li>
+<li>随机复合图和失败案例。</li>
+<li>原始 measurement CSV。</li>
+<li>样本—处理—植株—小区元数据表。</li>
+<li>独立测试集及其模型评价。</li>
+<li>统计脚本、原始数据、结果表和运行日志。</li>
+</ol>
+<p>达到这些条件前，报告只能讨论方法可行性和流程完整性，不能形成处理效应结论。</p>
+      </section>
+
+      <section id="deliverables" class="doc-section">
+        <p class="section-label">Section 04 · Evidence Files</p>
+        <h1>可追溯文件</h1>
+        <p>以下文件保留了原始数据、指标、证据映射和复现脚本，可直接进入综述写作、附录或后续真实项目。</p>
+        <div class="file-links">
+          <a href="case_analysis/evidence_chain.csv">证据链表 CSV</a>
+          <a href="case_analysis/published_r2_table.csv">论文 R² 结果</a>
+          <a href="case_analysis/case_summary.json">案例统计 JSON</a>
+          <a href="case_analysis/pipeline_audit.json">项目审计 JSON</a>
+          <a href="case_analysis/environment_check.md">环境核查</a>
+          <a href="case_data/RootPainter_2022.pdf">原论文 PDF</a>
+          <a href="case_data/towers_750_training.zip">公开案例压缩包</a>
+          <a href="logs/README.md">运行日志索引</a>
+          <a href="../README.md">项目 README</a>
+        </div>
+        <hr>
+        <h2>证据等级</h2>
+        <table>
+          <thead><tr><th>等级</th><th>材料</th><th>可以支持的判断</th></tr></thead>
+          <tbody>
+            <tr><td>官方实现</td><td>RootPainter 仓库、文档、源码</td><td>操作流程、目录、指标定义、软件限制</td></tr>
+            <tr><td>同行评议</td><td>原论文及独立九数据集比较</td><td>历史性能、任务范围、跨数据域风险</td></tr>
+            <tr><td>公开数据</td><td>Zenodo 200 张菊苣根图像</td><td>案例数据特征与采集变异</td></tr>
+            <tr><td>本机复现</td><td>环境、审计、阈值演示、汇总</td><td>工具链可执行性，不证明真实模型性能</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer>
+        生成时间：2026-12-14 · 本报告不包含真实生物炭处理效应结论。
+      </footer>
+    </main>
+  </div>
+  <a class="to-top" href="#overview" title="返回顶部">↑</a>
+  <script>
+    const progress = document.getElementById('progress');
+    const links = [...document.querySelectorAll('nav a')];
+    const sections = [...document.querySelectorAll('main section[id]')];
+    const update = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.width = `${max > 0 ? (scrollY / max) * 100 : 0}%`;
+      let current = sections[0]?.id;
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= 140) current = section.id;
+      }
+      links.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${current}`));
+    };
+    addEventListener('scroll', update, {passive: true});
+    addEventListener('resize', update);
+    update();
+  </script>
+</body>
+</html>

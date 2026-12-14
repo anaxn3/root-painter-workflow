@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.tmp
+.venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.github-tools/
+
+# The source archive is tracked. Extract it only when running the full case.
+review/case_data/extracted/

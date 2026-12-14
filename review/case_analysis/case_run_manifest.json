@@ -1,0 +1,22 @@
+{
+  "case": "RootPainter public chicory-root training dataset",
+  "case_dataset_doi": "10.5281/zenodo.3754046",
+  "method_paper_doi": "10.1111/nph.18387",
+  "completed": [
+    "public dataset retrieval and checksum",
+    "dataset inventory and image variation audit",
+    "official environment compatibility check",
+    "artifact-contract pipeline self-test",
+    "corrective-metric parsing and descriptive audit",
+    "length measurement extraction and descriptive summary",
+    "published corrective-vs-dense R2 result extraction"
+  ],
+  "blocked": [
+    {
+      "stage": "RootPainter interactive training and full-folder model segmentation",
+      "reason": "Current Python 3.13.5 is outside the bundled trainer requirement >=3.11,<3.13; root-painter-trainer, PyTorch, GPU, and client sync settings are absent.",
+      "handling": "No model quality was invented. A separately marked threshold-mask package tested the artifact and measurement contract."
+    }
+  ],
+  "biological_effect_conclusion": "Not permitted from this case because there is no biochar treatment design, replication map, or real RootPainter inference output."
+}

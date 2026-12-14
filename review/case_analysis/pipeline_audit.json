@@ -1,0 +1,102 @@
+{
+  "projects": [
+    {
+      "project_dir": "C:\\Users\\116机房教师端\\Desktop\\skill\\root-painter-topic-review\\pipeline_selftest\\sync\\projects\\pipeline_selftest",
+      "project_name": "pipeline_selftest",
+      "warnings": [],
+      "errors": [],
+      "project_file": "C:\\Users\\116机房教师端\\Desktop\\skill\\root-painter-topic-review\\pipeline_selftest\\sync\\projects\\pipeline_selftest\\pipeline_selftest.seg_proj",
+      "dataset": "public_case_subset",
+      "declared_images": 8,
+      "dataset_images": 8,
+      "annotation_train": 6,
+      "annotation_val": 2,
+      "segmentations_png": 8,
+      "models": 1,
+      "message_files": 0,
+      "log_files": 0,
+      "corrective_metric_rows": 8,
+      "metric_models": [
+        "DEMO_THRESHOLD_ONLY"
+      ],
+      "metric_files": [
+        {
+          "path": "C:\\Users\\116机房教师端\\Desktop\\skill\\root-painter-topic-review\\pipeline_selftest\\sync\\projects\\pipeline_selftest\\metrics\\1_metrics.csv",
+          "rows": 8,
+          "summaries": {
+            "f1": {
+              "n": 8,
+              "mean": 0.6498611137049227,
+              "median": 0.6495225404400651,
+              "min": 0.5718751221037002,
+              "max": 0.7149023638232271
+            },
+            "precision": {
+              "n": 8,
+              "mean": 0.4830920355755264,
+              "median": 0.4809878640551307,
+              "min": 0.400437756497948,
+              "max": 0.5563019833653231
+            },
+            "recall": {
+              "n": 8,
+              "mean": 1.0,
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "accuracy": {
+              "n": 8,
+              "mean": 0.9732366339301022,
+              "median": 0.9730413166466656,
+              "min": 0.9698048051725404,
+              "max": 0.977450956381181
+            },
+            "area_error": {
+              "n": 8,
+              "mean": 10927.75,
+              "median": 11007.5,
+              "min": 9207.0,
+              "max": 12329.0
+            }
+          }
+        }
+      ],
+      "measurement_files": [
+        "C:\\Users\\116机房教师端\\Desktop\\skill\\root-painter-topic-review\\pipeline_selftest\\sync\\projects\\pipeline_selftest\\results\\lengths.csv"
+      ],
+      "csv_files": [
+        {
+          "path": "C:\\Users\\116机房教师端\\Desktop\\skill\\root-painter-topic-review\\pipeline_selftest\\sync\\projects\\pipeline_selftest\\metrics\\1_metrics.csv",
+          "kind": "corrective_metrics",
+          "rows": 8,
+          "columns": [
+            "file_name",
+            "tp",
+            "tn",
+            "fp",
+            "fn",
+            "precision",
+            "recall",
+            "f1",
+            "accuracy",
+            "area_true",
+            "area_pred",
+            "area_error",
+            "model_name"
+          ]
+        },
+        {
+          "path": "C:\\Users\\116机房教师端\\Desktop\\skill\\root-painter-topic-review\\pipeline_selftest\\sync\\projects\\pipeline_selftest\\results\\lengths.csv",
+          "kind": "length_measurements",
+          "rows": 8,
+          "columns": [
+            "file_name",
+            "length_pixels"
+          ]
+        }
+      ],
+      "analysis_ready_by_file_counts": true
+    }
+  ]
+}
