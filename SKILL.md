@@ -13,8 +13,8 @@ Use RootPainter's client-server workflow from raw images to a defensible researc
 2. Read [references/project_artifacts_and_conclusions.md](references/project_artifacts_and_conclusions.md) before interpreting metrics or writing conclusions.
 3. Check the recorded upstream version in [references/source_provenance.md](references/source_provenance.md) whenever behavior differs from the current GitHub page.
 
-For the bundled biochar–rhizosphere review, open
-[review/report.html](review/report.html) or read
+For the bundled biochar–rhizosphere review, open the
+[online HTML report](https://anaxn3.github.io/root-painter-workflow/) or read
 [README.md](README.md). Use the review only as an evidence-linked method
 example; it does not contain a real biochar treatment experiment.
 
