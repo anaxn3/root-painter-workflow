@@ -3,9 +3,9 @@
 这个仓库既是一个可直接使用的 Codex 技能，也是一个可复现的研究复盘包。
 仓库根目录包含 `SKILL.md`，因此可以克隆到个人技能目录，由 Codex 直接发现。
 
-HTML 报告入口：[review/report.html](review/report.html)
+HTML 报告入口：[在线观看 HTML 报告](https://anaxn3.github.io/root-painter-workflow/)
 
-GitHub 仓库：<https://github.com/anaxn3/root-painter-workflow>（私有）
+GitHub 仓库：<https://github.com/anaxn3/root-painter-workflow>
 
 ## 内容
 
@@ -84,7 +84,9 @@ python scripts/install_skill.py --force
 
 ## 直接查看报告
 
-无需安装 Python 即可打开：
+[点击在线观看 GitHub Pages 报告](https://anaxn3.github.io/root-painter-workflow/)
+
+离线查看无需安装 Python 即可打开：
 
 ```powershell
 start review\report.html
